@@ -231,8 +231,15 @@ if "last_result" in st.session_state:
 
     st.subheader("Dual score result")
     a, b = st.columns(2)
-    a.metric("Money Fit", result["fit_label"])
-    b.metric("Place Worth", f"{result['place_worth_score']}/6 · {result['place_worth_label']}")
+    a.metric("Money Fit", result["fit_label"], border=True)
+    b.metric(
+        "Place Worth",
+        f"{result['place_worth_score']}/6",
+        delta=result["place_worth_label"],
+        delta_color="off",
+        delta_arrow="off",
+        border=True,
+    )
 
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Your rent share", f"${result['rent_share']:,.0f}")
@@ -321,11 +328,11 @@ if cmp_on:
         else:
             ca, cb = st.columns(2)
             with ca:
-                st.metric("A Money Fit", res_a["fit_label"])
+                st.metric("A Money Fit", res_a["fit_label"], border=True)
                 st.write(f"Leftover ${res_a['leftover']:,.0f}")
                 st.write(f"Place Worth {res_a['place_worth_score']}/6")
             with cb:
-                st.metric("B Money Fit", res_b["fit_label"])
+                st.metric("B Money Fit", res_b["fit_label"], border=True)
                 st.write(f"Leftover ${res_b['leftover']:,.0f}")
                 st.write(f"Place Worth {res_b['place_worth_score']}/6")
             if res_b["leftover"] > res_a["leftover"]:
