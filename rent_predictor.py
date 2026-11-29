@@ -279,6 +279,7 @@ class RentFitPredictor:
         neighborhood_quality: str,
         unit_condition: str,
         roommates: int = 1,
+        safety_buffer: float = 300.0,
     ) -> dict[str, Any]:
         current = self.predict(
             income,
@@ -290,6 +291,7 @@ class RentFitPredictor:
             neighborhood_quality,
             unit_condition,
             roommates,
+            safety_buffer,
         )
         if current["fit_label"] == "Comfortable" and current["buffer_ok"]:
             return {
@@ -304,7 +306,7 @@ class RentFitPredictor:
         max_listed_rent = max_rent_share * roommates
         rarely_food = self.estimate_food_spend("Rarely", neighborhood_food_cost)
         cut_food = max(0.0, food - rarely_food)
-        cut_extras_needed = max(
+        monthly_cut_needed = max(
             0.0,
             (rent / roommates + utilities + food + lifestyle_extras) - max_burden,
         )
@@ -319,8 +321,7 @@ class RentFitPredictor:
             )
         if lifestyle_extras > 0:
             suggestions.append(
-                f"Trim extras/accessories — cutting toward $0 frees up to ${lifestyle_extras:,.0f}/mo "
-                f"(about ${cut_extras_needed:,.0f}/mo may be needed from extras/food/rent mix)."
+                f"Trim extras/accessories — cutting toward $0 frees up to ${lifestyle_extras:,.0f}/mo."
             )
         if current["place_worth_score"] <= 2:
             suggestions.append(
@@ -329,7 +330,13 @@ class RentFitPredictor:
 
         return {
             "already_comfortable": False,
-            "message": "Gap-to-Comfortable advisor (unique reverse guidance).",
+            "message": (
+                f"To reach Comfortable, cut about ${monthly_cut_needed:,.0f}/mo "
+                "from rent, food, or extras (any mix). Options:"
+                if monthly_cut_needed > 0
+                else "You are close to Comfortable — small cuts would add margin. Options:"
+            ),
+            "monthly_cut_needed": round(monthly_cut_needed, 2),
             "max_rent_share": round(max_rent_share, 2),
             "max_listed_rent": round(max_listed_rent, 2),
             "suggestions": suggestions,

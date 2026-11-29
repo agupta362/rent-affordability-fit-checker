@@ -12,9 +12,9 @@
 
 Most rent calculators only use a 30% rule. Mine also includes lifestyle: eating out, neighborhood food cost, extras, roommates, neighborhood quality, and unit condition.
 
-I’ll run it locally with Streamlit.”
+It’s deployed on Streamlit Community Cloud, so anyone can open it from this link.”
 
-*(Open app — confirm green banner that model is loaded.)*
+*(Open https://rent-affordability-fit-checker-ahfxacqsajomfrdavavn4w.streamlit.app/ — confirm green banner that model is loaded. Backup: `streamlit run app.py` locally.)*
 
 “I enter income, rent, utilities, and lifestyle settings, then click **Check rent fit**.
 
@@ -26,6 +26,11 @@ The app returns:
 - eat-out stress test table  
 
 I can also save a journal note to SQLite, filter history, and compare two listings.”
+
+**Demo order that shows all three labels:**
+1. **Custom** defaults ($4,500 income, $1,800 rent, eats out Sometimes) → **Stretch**  
+2. **Student** preset ($2,800 income, $1,400 rent split by 2, eats out Rarely) → **Comfortable**  
+3. **Intern** preset ($4,500 income, $2,200 rent, eats out Often in a High-cost area) → **Too High**, but Place Worth 6/6 — the dual score shows a nice place can still be a bad money fit. Point to the advisor: switching eat-out to Rarely frees about $700/mo.
 
 ---
 
@@ -50,4 +55,5 @@ I used AI to help scaffold Streamlit and class structure, then tested and modifi
 
 ## Close
 
-“GitHub: https://github.com/agupta362/rent-affordability-fit-checker — happy to take questions.”
+“GitHub: https://github.com/agupta362/rent-affordability-fit-checker  
+Live app: https://rent-affordability-fit-checker-ahfxacqsajomfrdavavn4w.streamlit.app/ — happy to take questions.”

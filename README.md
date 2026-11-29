@@ -8,22 +8,13 @@
 
 **Deliverable 3 (Final):** Completed app + README + testing evidence + AI statement + presentation materials.
 
-**GitHub:** https://github.com/agupta362/rent-affordability-fit-checker
+**GitHub:** https://github.com/agupta362/rent-affordability-fit-checker  
+**Live app:** https://rent-affordability-fit-checker-ahfxacqsajomfrdavavn4w.streamlit.app/
 
-### Deploy on Streamlit Community Cloud (public web link)
-1. Open [https://share.streamlit.io](https://share.streamlit.io) and sign in with **GitHub** (`agupta362`)
-2. Click **Create app** → **Yup, I have an app**
-3. Set:
-   - **Repository:** `agupta362/rent-affordability-fit-checker`
-   - **Branch:** `master`
-   - **Main file path:** `app.py`
-4. Optional: pick a custom subdomain (e.g. `rent-fit-checker`)
-5. Click **Deploy**
+### Deployment (Streamlit Community Cloud)
+The live app is deployed from this repo (branch `master`, main file `app.py`). Every push to `master` redeploys automatically. `requirements.txt` pins the exact library versions the model was trained with so the saved `joblib` model always loads.
 
-After deploy, your public link will look like:
-`https://<your-subdomain>.streamlit.app`
-
-Paste that URL into Section 11 below once Cloud finishes building.
+> Note: on Streamlit Cloud the SQLite history file is shared by all visitors and resets when the app restarts or redeploys. Locally it persists in `data/predictions.db`.
 
 ---
 
@@ -32,7 +23,7 @@ Paste that URL into Section 11 below once Cloud finishes building.
 | Requirement | Location |
 |---|---|
 | 1. GitHub link + full repo + README | this repository |
-| 2. Completed app | `streamlit run app.py` |
+| 2. Completed app | [Live app](https://rent-affordability-fit-checker-ahfxacqsajomfrdavavn4w.streamlit.app/) or `streamlit run app.py` |
 | 3. Testing evidence | `docs/TESTING.md`, `tests/test_rent_predictor.py`, `docs/prototype_metrics.txt` |
 | 4. AI use statement | Section 8 below + `docs/AI_USE_STATEMENT.md` |
 | 5. Presentation | `docs/CIS3400_Deliverable3_Presentation_Gupta.pptx` + `docs/PRESENTATION_SCRIPT.md` |
@@ -228,7 +219,7 @@ Skills practiced: class-based ML packaging with Streamlit, SQLite persistence, u
 ## 11. Project Links
 
 **GitHub Repository:** https://github.com/agupta362/rent-affordability-fit-checker  
-**Deployed Application:** Streamlit Community Cloud — deploy from GitHub (see top of README); update this line with your `*.streamlit.app` URL after deploy  
+**Deployed Application:** https://rent-affordability-fit-checker-ahfxacqsajomfrdavavn4w.streamlit.app/ (Streamlit Community Cloud)  
 **Local run:** `streamlit run app.py`  
 **Presentation:** [`docs/CIS3400_Deliverable3_Presentation_Gupta.pptx`](docs/CIS3400_Deliverable3_Presentation_Gupta.pptx)  
 **Presentation script:** [`docs/PRESENTATION_SCRIPT.md`](docs/PRESENTATION_SCRIPT.md)
@@ -237,7 +228,7 @@ Skills practiced: class-based ML packaging with Streamlit, SQLite persistence, u
 
 1. Optional real rent/income open-data enrichment by city band  
 2. Export saved history to CSV from the UI  
-3. Deploy Streamlit Cloud version for easier instructor access  
+3. Move history from SQLite to a hosted database so saved checks survive Cloud restarts  
 
 ---
 

@@ -42,6 +42,19 @@ python tests/test_rent_predictor.py
 | History filter | Save a note with “campus” → filter/search | Matching row appears |
 | Preset | Choose Intern preset → Check | Inputs fill; prediction runs |
 
+## Live deployment check (Streamlit Community Cloud)
+
+Tested on https://rent-affordability-fit-checker-ahfxacqsajomfrdavavn4w.streamlit.app/ (Nov 29, 2026):
+
+| Scenario | Result |
+|---|---|
+| App loads on Cloud | Pass — green "Trained model loaded" banner (joblib model loads on the server) |
+| Custom defaults → Check rent fit | Pass — **Stretch** (model probability 90%), Place Worth 4/6, leftover $1,900 |
+| Intern preset → Check rent fit | Pass — **Too High** (96%), Place Worth 6/6, advisor suggests eat-out Rarely (+$700/mo) |
+| Student preset → Check rent fit | Pass — **Comfortable**, Place Worth 4/6 (also verified with Streamlit `AppTest` locally) |
+| Save to SQLite on Cloud | Pass — history count and label counts update after each check |
+| Browser console | No app errors (only Streamlit Cloud platform analytics messages) |
+
 ## Model training metrics
 
 See `docs/prototype_metrics.txt` (synthetic labeled data; high accuracy expected because labels follow documented burden rules).

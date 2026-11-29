@@ -70,6 +70,21 @@ with st.expander("What makes this different from typical rent calculators?", exp
         """
     )
 
+DEFAULTS = {
+    "income": 4500.0,
+    "rent": 1800.0,
+    "utilities": 150.0,
+    "roommates": 1,
+    "eat_out": "Sometimes",
+    "neighborhood_food_cost": "Medium",
+    "lifestyle_extras": 100.0,
+    "neighborhood_quality": "Medium",
+    "unit_condition": "Average",
+    "safety_buffer": 300.0,
+}
+for key, value in DEFAULTS.items():
+    st.session_state.setdefault(key, value)
+
 preset_name = st.selectbox("Quick lifestyle preset", list(PRESETS.keys()))
 preset = PRESETS[preset_name]
 if preset and st.session_state.get("_applied_preset") != preset_name:
@@ -80,93 +95,44 @@ if preset and st.session_state.get("_applied_preset") != preset_name:
 st.subheader("Money basics")
 c1, c2, c3, c4 = st.columns(4)
 with c1:
-    income = st.number_input(
-        "Monthly income ($)",
-        min_value=0.0,
-        value=float(st.session_state.get("income", 4500.0)),
-        step=100.0,
-        key="income",
-    )
+    income = st.number_input("Monthly income ($)", min_value=0.0, step=100.0, key="income")
 with c2:
-    rent = st.number_input(
-        "Listed rent ($)",
-        min_value=0.0,
-        value=float(st.session_state.get("rent", 1800.0)),
-        step=50.0,
-        key="rent",
-    )
+    rent = st.number_input("Listed rent ($)", min_value=0.0, step=50.0, key="rent")
 with c3:
-    utilities = st.number_input(
-        "Utilities ($)",
-        min_value=0.0,
-        value=float(st.session_state.get("utilities", 150.0)),
-        step=10.0,
-        key="utilities",
-    )
+    utilities = st.number_input("Utilities ($)", min_value=0.0, step=10.0, key="utilities")
 with c4:
-    roommates = st.number_input(
-        "People splitting rent",
-        min_value=1,
-        value=int(st.session_state.get("roommates", 1)),
-        step=1,
-        key="roommates",
-    )
+    roommates = st.number_input("People splitting rent", min_value=1, step=1, key="roommates")
 
 st.subheader("Lifestyle & food")
 l1, l2, l3 = st.columns(3)
-eat_options = ["Rarely", "Sometimes", "Often"]
-food_options = ["Low", "Medium", "High"]
 with l1:
-    eat_default = st.session_state.get("eat_out", "Sometimes")
-    eat_out = st.selectbox(
-        "Do you eat out?",
-        eat_options,
-        index=eat_options.index(eat_default) if eat_default in eat_options else 1,
-        key="eat_out",
-    )
+    eat_out = st.selectbox("Do you eat out?", ["Rarely", "Sometimes", "Often"], key="eat_out")
 with l2:
-    food_default = st.session_state.get("neighborhood_food_cost", "Medium")
     neighborhood_food_cost = st.selectbox(
         "Neighborhood food cost",
-        food_options,
-        index=food_options.index(food_default) if food_default in food_options else 1,
+        ["Low", "Medium", "High"],
         key="neighborhood_food_cost",
         help="How expensive restaurants/groceries feel in that area",
     )
 with l3:
     lifestyle_extras = st.number_input(
-        "Extras / accessories ($/mo)",
-        min_value=0.0,
-        value=float(st.session_state.get("lifestyle_extras", 100.0)),
-        step=25.0,
-        key="lifestyle_extras",
+        "Extras / accessories ($/mo)", min_value=0.0, step=25.0, key="lifestyle_extras"
     )
 
 st.subheader("Neighborhood & unit")
 n1, n2, n3 = st.columns(3)
-qual_options = ["Low", "Medium", "High"]
-cond_options = ["Needs work", "Average", "Excellent"]
 with n1:
-    qual_default = st.session_state.get("neighborhood_quality", "Medium")
     neighborhood_quality = st.selectbox(
-        "Neighborhood quality",
-        qual_options,
-        index=qual_options.index(qual_default) if qual_default in qual_options else 1,
-        key="neighborhood_quality",
+        "Neighborhood quality", ["Low", "Medium", "High"], key="neighborhood_quality"
     )
 with n2:
-    cond_default = st.session_state.get("unit_condition", "Average")
     unit_condition = st.selectbox(
-        "Apartment / rent condition",
-        cond_options,
-        index=cond_options.index(cond_default) if cond_default in cond_options else 1,
-        key="unit_condition",
+        "Apartment / rent condition", ["Needs work", "Average", "Excellent"], key="unit_condition"
     )
 with n3:
     safety_buffer = st.number_input(
         "Safety buffer ($/mo)",
         min_value=0.0,
-        value=float(st.session_state.get("safety_buffer", 300.0)),
         step=50.0,
         key="safety_buffer",
         help="Student emergency leftover target",
@@ -217,6 +183,7 @@ if run:
             neighborhood_quality,
             unit_condition,
             int(roommates),
+            safety_buffer,
         )
         stress = predictor.lifestyle_stress_test(
             income,
@@ -300,7 +267,7 @@ if "last_result" in st.session_state:
 
     st.subheader("Lifestyle stress test (eat-out)")
     st.caption("Same apartment & income — only eat-out level changes.")
-    st.dataframe(stress, use_container_width=True)
+    st.dataframe(stress, width="stretch", hide_index=True)
 
 st.divider()
 st.subheader("Compare two listings")
@@ -384,11 +351,18 @@ st.caption(f"Saved checks in database: **{summary['total']}** · counts by label
 
 if history:
     hist_df = pd.DataFrame(history)
-    st.dataframe(hist_df, use_container_width=True)
-    trend = hist_df.sort_values("id")[["id", "leftover", "burden_share", "fit_label"]]
-    st.line_chart(trend.set_index("id")[["leftover"]])
-    st.caption("Trend chart: leftover ($) for recent saved checks (filtered view).")
+    st.dataframe(hist_df, width="stretch", hide_index=True)
+    if len(hist_df) >= 2:
+        trend = hist_df.sort_values("id")[["id", "leftover"]]
+        st.line_chart(trend.set_index("id"), x_label="Saved check #", y_label="Leftover ($)")
+        st.caption("Trend chart: leftover ($) for recent saved checks (filtered view).")
+    else:
+        st.caption("Save at least two checks to see the leftover trend chart.")
 else:
     st.caption("No saved checks match these filters yet.")
 
-st.caption(f"Model path: `{Path(MODEL_PATH).as_posix()}` · Final Deliverable 3")
+st.caption(
+    f"Model: `{Path(MODEL_PATH).name}` · Random Forest + SQLite · "
+    "CIS 3400 Project 2 Final (Antriksh Gupta) · "
+    "[GitHub](https://github.com/agupta362/rent-affordability-fit-checker)"
+)
