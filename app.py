@@ -224,6 +224,8 @@ if run:
             )
     except ValueError as exc:
         st.error(str(exc))
+        for stale in ("last_result", "last_gap", "last_stress", "last_note"):
+            st.session_state.pop(stale, None)
     else:
         st.session_state["last_result"] = result
         st.session_state["last_gap"] = gap

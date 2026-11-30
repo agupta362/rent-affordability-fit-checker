@@ -7,8 +7,13 @@ test_normal_prediction_model_backed (tests.test_rent_predictor.RentFitPredictorT
 test_roommate_share_reduces_rent_burden (tests.test_rent_predictor.RentFitPredictorTests.test_roommate_share_reduces_rent_burden) ... ok
 test_sqlite_save_and_filter (tests.test_rent_predictor.RentFitPredictorTests.test_sqlite_save_and_filter) ... ok
 test_stress_test_has_three_rows (tests.test_rent_predictor.RentFitPredictorTests.test_stress_test_has_three_rows) ... ok
+test_app_loads_with_model_banner (tests.test_app_ui.AppUiTests.test_app_loads_with_model_banner) ... ok
+test_dollar_amounts_are_escaped_for_markdown (tests.test_app_ui.AppUiTests.test_dollar_amounts_are_escaped_for_markdown) ... ok
+test_error_clears_previous_result (tests.test_app_ui.AppUiTests.test_error_clears_previous_result) ... ok
+test_presets_cover_all_three_labels (tests.test_app_ui.AppUiTests.test_presets_cover_all_three_labels) ... ok
+test_zero_income_shows_error_and_no_result (tests.test_app_ui.AppUiTests.test_zero_income_shows_error_and_no_result) ... ok
 
 ----------------------------------------------------------------------
-Ran 9 tests in 0.847s
+Ran 14 tests in 9.788s
 
 OK
