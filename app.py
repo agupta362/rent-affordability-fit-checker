@@ -14,6 +14,12 @@ from rent_predictor import MODEL_PATH, RentFitPredictor
 
 st.set_page_config(page_title="Rent Fit Checker", page_icon="🏠", layout="centered")
 
+
+def md(text: str) -> str:
+    """Escape $ so Streamlit Markdown shows dollar amounts instead of LaTeX math."""
+    return text.replace("$", "\\$")
+
+
 PRESETS = {
     "Custom": None,
     "Student (budget, rarely eats out)": {
@@ -255,9 +261,9 @@ if "last_result" in st.session_state:
 
     st.write(result["value_note"])
     if result["buffer_warning"]:
-        st.warning(result["buffer_warning"])
+        st.warning(md(result["buffer_warning"]))
     if st.session_state.get("last_note"):
-        st.caption(f"Journal note: {st.session_state['last_note']}")
+        st.caption(md(f"Journal note: {st.session_state['last_note']}"))
 
     if result["model_backed"]:
         st.success("Prediction from trained Random Forest model (joblib integration).")
@@ -266,11 +272,11 @@ if "last_result" in st.session_state:
 
     st.subheader("Gap-to-Comfortable advisor")
     if gap["already_comfortable"]:
-        st.success(gap["message"])
+        st.success(md(gap["message"]))
     else:
-        st.write(gap["message"])
+        st.write(md(gap["message"]))
         for tip in gap["suggestions"]:
-            st.markdown(f"- {tip}")
+            st.markdown(md(f"- {tip}"))
 
     st.subheader("Lifestyle stress test (eat-out)")
     st.caption("Same apartment & income — only eat-out level changes.")
@@ -284,7 +290,7 @@ if cmp_on:
     left, right = st.columns(2)
     with left:
         st.markdown("**Listing A** (current form rent/place)")
-        st.write(f"Rent ${rent:,.0f} · Utils ${utilities:,.0f}")
+        st.write(md(f"Rent ${rent:,.0f} · Utils ${utilities:,.0f}"))
         st.write(f"{neighborhood_quality} area · {unit_condition}")
     with right:
         st.markdown("**Listing B**")
@@ -329,11 +335,11 @@ if cmp_on:
             ca, cb = st.columns(2)
             with ca:
                 st.metric("A Money Fit", res_a["fit_label"], border=True)
-                st.write(f"Leftover ${res_a['leftover']:,.0f}")
+                st.write(md(f"Leftover ${res_a['leftover']:,.0f}"))
                 st.write(f"Place Worth {res_a['place_worth_score']}/6")
             with cb:
                 st.metric("B Money Fit", res_b["fit_label"], border=True)
-                st.write(f"Leftover ${res_b['leftover']:,.0f}")
+                st.write(md(f"Leftover ${res_b['leftover']:,.0f}"))
                 st.write(f"Place Worth {res_b['place_worth_score']}/6")
             if res_b["leftover"] > res_a["leftover"]:
                 st.info("Listing B leaves more monthly leftover under the same lifestyle.")
@@ -354,11 +360,15 @@ with hf3:
 
 history = list_predictions(limit=hist_limit, fit_label=label_filter, search_note=note_search or None)
 summary = history_summary()
-st.caption(f"Saved checks in database: **{summary['total']}** · counts by label: {summary['by_label'] or '{}'}")
+label_counts = " · ".join(f"{label}: {n}" for label, n in summary["by_label"].items()) or "none yet"
+st.caption(f"Saved checks in database: **{summary['total']}** ({label_counts})")
+
+HISTORY_FIRST_COLS = ["id", "fit_label", "place_worth_score", "leftover", "decision_note", "income", "rent"]
 
 if history:
     hist_df = pd.DataFrame(history)
-    st.dataframe(hist_df, width="stretch", hide_index=True)
+    ordered = HISTORY_FIRST_COLS + [c for c in hist_df.columns if c not in HISTORY_FIRST_COLS]
+    st.dataframe(hist_df[ordered], width="stretch", hide_index=True)
     if len(hist_df) >= 2:
         trend = hist_df.sort_values("id")[["id", "leftover"]]
         st.line_chart(trend.set_index("id"), x_label="Saved check #", y_label="Leftover ($)")
